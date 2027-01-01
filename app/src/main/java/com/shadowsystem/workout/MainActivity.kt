@@ -46,7 +46,8 @@ fun ShadowSystemApp(viewModel: SystemViewModel = viewModel()) {
         viewModel.refreshDateCheck()
     }
 
-    val todayQuests = viewModel.getTodayQuests()
+    val todayQuests = remember(state) { viewModel.buildTodayQuests(state) }
+    val nutritionQuests = remember(state) { viewModel.buildNutritionQuests(state) }
     val openedQuest = todayQuests.find { it.id == selectedQuestId }
 
     Scaffold(
@@ -103,7 +104,7 @@ fun ShadowSystemApp(viewModel: SystemViewModel = viewModel()) {
                     )
                     1 -> NutritionScreen(
                         state = state,
-                        nutritionQuests = viewModel.getNutritionQuests(),
+                        nutritionQuests = nutritionQuests,
                         onToggleNutrition = { viewModel.onToggleNutrition(it) },
                         onToggleClaimReward = { viewModel.onToggleClaimReward(it) }
                     )

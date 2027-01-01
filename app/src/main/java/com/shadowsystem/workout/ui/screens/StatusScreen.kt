@@ -19,6 +19,7 @@ import com.shadowsystem.workout.data.local.SystemState
 import com.shadowsystem.workout.domain.engine.StatType
 import com.shadowsystem.workout.domain.engine.WorkoutProgressionEngine
 import com.shadowsystem.workout.domain.engine.WorkoutQuest
+import com.shadowsystem.workout.ui.components.SystemCheckBox
 import com.shadowsystem.workout.ui.theme.*
 import java.time.LocalDate
 
@@ -94,8 +95,8 @@ fun StatusScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("EXP / Score: ${state.totalScore}", color = SystemCyan, fontSize = 12.sp)
-                        Text("$expInLevel / 300", color = TextSecondary, fontSize = 12.sp)
+                        Text("السكور الكلي: ${state.totalScore}", color = SystemCyan, fontSize = 12.sp)
+                        Text("$expInLevel من 300 للمستوى التالي", color = TextSecondary, fontSize = 12.sp)
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     LinearProgressIndicator(
@@ -128,7 +129,7 @@ fun StatusScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "اضغط على أي مهمة لفتح الشرح المفصل ورابط صورة التمرين. تفويت التمارين يفعّل حظر تيك توك ويوتيوب وفيسبوك ساعتين.",
+                    text = "اضغط على المربع لتحديد المهمة كمكتملة، أو اضغط على الكارت لفتح الشرح ورابط صورة التمرين.",
                     color = PenaltyCrimson,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(12.dp)
@@ -143,7 +144,7 @@ fun StatusScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("[ المهام اليومية | DAILY QUESTS ]", color = MonarchPurpleGlow, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                Text("$completedCount / ${quests.size}", color = TextSecondary, fontSize = 13.sp)
+                Text("المكتمل: $completedCount من ${quests.size}", color = SystemGreen, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -197,9 +198,9 @@ private fun QuestCard(
     }
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = if (quest.isCompleted) Color(0xFF0E1F18) else ShadowSurfaceCard
+            containerColor = if (quest.isCompleted) Color(0xFF0E241B) else ShadowSurfaceCard
         ),
-        border = BorderStroke(1.dp, if (quest.isCompleted) SystemGreen else accent.copy(alpha = 0.5f)),
+        border = BorderStroke(1.5.dp, if (quest.isCompleted) SystemGreen else accent.copy(alpha = 0.5f)),
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -209,19 +210,24 @@ private fun QuestCard(
             modifier = Modifier.padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Checkbox(
+            SystemCheckBox(
                 checked = quest.isCompleted,
-                onCheckedChange = { onToggle() },
-                colors = CheckboxDefaults.colors(checkedColor = SystemGreen, uncheckedColor = accent)
+                accentColor = accent,
+                onToggle = onToggle
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("[${quest.statType.name}] إجباري", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text("+${quest.rewardScore} EXP  |  -${quest.penaltyScore}", color = SystemAmber, fontSize = 11.sp)
+                    Text(
+                        text = if (quest.isCompleted) "[${quest.statType.name}] تم الإنجاز ✓" else "[${quest.statType.name}] إجباري",
+                        color = if (quest.isCompleted) SystemGreen else accent,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text("مكافأة +${quest.rewardScore} | خصم ${quest.penaltyScore}", color = SystemAmber, fontSize = 11.sp)
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(quest.title, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)

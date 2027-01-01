@@ -26,7 +26,17 @@ data class SystemState(
 }
 
 class SystemStorage(context: Context) {
-    private val prefs = context.getSharedPreferences("shadow_system_prefs", Context.MODE_PRIVATE)
+    private val prefs = context.getSharedPreferences("shadow_system_prefs_v3", Context.MODE_PRIVATE)
+
+    private fun readIdSet(key: String): Set<String> {
+        val raw = prefs.getString(key, "") ?: ""
+        if (raw.isBlank()) return emptySet()
+        return raw.split(",").filter { it.isNotBlank() }.toSet()
+    }
+
+    private fun writeIdSet(editor: android.content.SharedPreferences.Editor, key: String, ids: Set<String>) {
+        editor.putString(key, ids.joinToString(","))
+    }
 
     fun loadState(): SystemState {
         return SystemState(
@@ -37,16 +47,16 @@ class SystemStorage(context: Context) {
             endScore = prefs.getInt("end_score", 0),
             streakDays = prefs.getInt("streak_days", 0),
             currentDate = prefs.getString("current_date", LocalDate.now().toString()) ?: LocalDate.now().toString(),
-            completedQuestIds = prefs.getStringSet("completed_quests", emptySet())?.toSet() ?: emptySet(),
-            completedNutritionIds = prefs.getStringSet("completed_nutrition", emptySet())?.toSet() ?: emptySet(),
-            claimedRewardIds = prefs.getStringSet("claimed_rewards", emptySet())?.toSet() ?: emptySet(),
+            completedQuestIds = readIdSet("completed_quests_csv"),
+            completedNutritionIds = readIdSet("completed_nutrition_csv"),
+            claimedRewardIds = readIdSet("claimed_rewards_csv"),
             penaltyEndTimestamp = prefs.getLong("penalty_end_timestamp", 0L),
             lastPenaltyReason = prefs.getString("last_penalty_reason", "") ?: ""
         )
     }
 
     fun saveState(state: SystemState) {
-        prefs.edit()
+        val editor = prefs.edit()
             .putInt("total_score", state.totalScore)
             .putInt("str_score", state.strScore)
             .putInt("ht_score", state.htScore)
@@ -54,12 +64,13 @@ class SystemStorage(context: Context) {
             .putInt("end_score", state.endScore)
             .putInt("streak_days", state.streakDays)
             .putString("current_date", state.currentDate)
-            .putStringSet("completed_quests", state.completedQuestIds)
-            .putStringSet("completed_nutrition", state.completedNutritionIds)
-            .putStringSet("claimed_rewards", state.claimedRewardIds)
             .putLong("penalty_end_timestamp", state.penaltyEndTimestamp)
             .putString("last_penalty_reason", state.lastPenaltyReason)
-            .apply()
+
+        writeIdSet(editor, "completed_quests_csv", state.completedQuestIds)
+        writeIdSet(editor, "completed_nutrition_csv", state.completedNutritionIds)
+        writeIdSet(editor, "claimed_rewards_csv", state.claimedRewardIds)
+        editor.commit()
     }
 
     fun checkAndProcessMidnightRollover(): SystemState {
@@ -72,6 +83,7 @@ class SystemStorage(context: Context) {
         val previousDate = runCatching { LocalDate.parse(state.currentDate) }.getOrDefault(LocalDate.now().minusDays(1))
         val previousQuests = WorkoutProgressionEngine.generateDailyQuests(previousDate, state.level)
 
+        // ملاحظة: مهام التغذية اختيارية (بونص فقط) ولا يتم خصم أي نقاط عليها أبداً!
         val missedQuests = previousQuests.filter { it.id !in state.completedQuestIds }
         val totalPenalty = missedQuests.sumOf { it.penaltyScore }
 

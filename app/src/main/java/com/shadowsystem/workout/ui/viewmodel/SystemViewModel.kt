@@ -23,16 +23,14 @@ class SystemViewModel(application: Application) : AndroidViewModel(application) 
         _state.value = storage.checkAndProcessMidnightRollover()
     }
 
-    fun getTodayQuests(): List<WorkoutQuest> {
-        val currentState = _state.value
+    fun buildTodayQuests(currentState: SystemState): List<WorkoutQuest> {
         val today = LocalDate.now()
         return WorkoutProgressionEngine.generateDailyQuests(today, currentState.level).map { quest ->
             quest.copy(isCompleted = quest.id in currentState.completedQuestIds)
         }
     }
 
-    fun getNutritionQuests(): List<NutritionQuest> {
-        val currentState = _state.value
+    fun buildNutritionQuests(currentState: SystemState): List<NutritionQuest> {
         return NutritionEngine.getDailyNutritionQuests().map { q ->
             q.copy(isCompleted = q.id in currentState.completedNutritionIds)
         }

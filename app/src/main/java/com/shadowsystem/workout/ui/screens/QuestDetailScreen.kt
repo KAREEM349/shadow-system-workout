@@ -38,7 +38,6 @@ fun QuestDetailScreen(
             .background(ShadowBackground)
             .padding(16.dp)
     ) {
-        // Header with Back button
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -55,7 +54,6 @@ fun QuestDetailScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Score & Status summary
         Card(
             colors = CardDefaults.cardColors(containerColor = ShadowSurfaceCard),
             border = BorderStroke(1.dp, MonarchPurpleGlow.copy(alpha = 0.6f)),
@@ -67,14 +65,13 @@ fun QuestDetailScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("المكافأة: +${quest.rewardScore} EXP", color = SystemGreen, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                Text("الخصم عند التفويت: -${quest.penaltyScore}", color = PenaltyCrimson, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("المكافأة: +${quest.rewardScore} نقطة", color = SystemGreen, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("الخصم عند التفويت: ${quest.penaltyScore}", color = PenaltyCrimson, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             }
         }
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // Exercises List
         LazyColumn(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -126,8 +123,8 @@ fun QuestDetailScreen(
             shape = RoundedCornerShape(12.dp)
         ) {
             Text(
-                text = if (quest.isCompleted) "تم إنجاز المهمة ✓ (اضغط للإلغاء)" else "تحديد المهمة كمكتملة (+${quest.rewardScore} EXP)",
-                color = TextPrimary,
+                text = if (quest.isCompleted) "تم إنجاز المهمة ✓ (اضغط للإلغاء)" else "تحديد المهمة كمكتملة (+${quest.rewardScore} نقطة)",
+                color = if (quest.isCompleted) ShadowBackground else TextPrimary,
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp
             )

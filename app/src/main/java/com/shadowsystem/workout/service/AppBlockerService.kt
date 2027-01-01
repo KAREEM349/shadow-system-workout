@@ -36,13 +36,13 @@ class AppBlockerService : AccessibilityService() {
     }
 
     private fun isPenaltyActive(): Boolean {
-        val prefs = getSharedPreferences("shadow_system_prefs", Context.MODE_PRIVATE)
+        val prefs = getSharedPreferences("shadow_system_prefs_v3", Context.MODE_PRIVATE)
         val penaltyEndTime = prefs.getLong("penalty_end_timestamp", 0L)
         return System.currentTimeMillis() < penaltyEndTime
     }
 
     private fun getRemainingMinutes(): Long {
-        val prefs = getSharedPreferences("shadow_system_prefs", Context.MODE_PRIVATE)
+        val prefs = getSharedPreferences("shadow_system_prefs_v3", Context.MODE_PRIVATE)
         val remainingMillis = prefs.getLong("penalty_end_timestamp", 0L) - System.currentTimeMillis()
         return (remainingMillis / 60000L).coerceAtLeast(1L)
     }

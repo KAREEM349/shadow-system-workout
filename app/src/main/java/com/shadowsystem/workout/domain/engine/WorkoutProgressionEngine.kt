@@ -440,7 +440,6 @@ object WorkoutProgressionEngine {
             )
         }
 
-        // بروتوكول العقلة والقامة اليومي (بدون أي تمارين يوجا)
         val dailyHeightProtocol = WorkoutQuest(
             id = "daily_height_protocol",
             title = "بروتوكول العقلة ودعم الطول (قبل النوم)",

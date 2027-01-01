@@ -66,7 +66,7 @@ fun PenaltyScreen(state: SystemState) {
                 Text("3. فيسبوك (Facebook)", color = TextPrimary, fontSize = 14.sp)
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    "يُفعّل الحظر تلقائياً الساعة 12:00 منتصف الليل إذا تم خصم 50 نقطة أو أكثر بسبب تفويت التمارين.",
+                    "يُفعّل الحظر تلقائياً الساعة 12:00 منتصف الليل إذا تم خصم 50 نقطة أو أكثر بسبب تفويت التمارين (مهام الأكل اختيارية ولا تسبب عقوبة).",
                     color = TextSecondary,
                     fontSize = 12.sp
                 )

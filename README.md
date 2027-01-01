@@ -1,6 +1,6 @@
 # Shadow System Workout
 
-تطبيق أندرويد (Kotlin + Jetpack Compose) لنظام تدريب يومي: مهام تمرين متجددة كل يوم مع شرح وصورة لكل تمرين، نظام تغذية ومكافآت، سكور ونقاط خبرة ورتب، ومنطقة عقاب تحظر تطبيقات معينة عند التقصير.
+تطبيق أندرويد (Kotlin + Jetpack Compose) لنظام تدريب يومي: مهام تمرين متجددة كل يوم مع شرح وصورة لكل تمرين، نظام تغذية موفر بالمكافآت والبدائل، سكور ونقاط خبرة ورتب، ومنطقة عقاب تحظر تطبيقات معينة عند التقصير.
 
 ## البناء
 
@@ -22,5 +22,5 @@ gradle assembleDebug
 
 - `app/src/main/java/com/shadowsystem/workout/domain/engine/` — محرك المهام اليومية والرتب (`WorkoutProgressionEngine`) ونظام التغذية (`NutritionEngine`).
 - `app/src/main/java/com/shadowsystem/workout/data/local/` — التخزين المحلي (SharedPreferences).
-- `app/src/main/java/com/shadowsystem/workout/ui/` — واجهات Compose (الحالة، تفاصيل المهمة، التغذية، العقاب، الإعدادات).
+- `app/src/main/java/com/shadowsystem/workout/ui/` — واجهات Compose (الحالة، تفاصيل المهمة، التغذية، العقاب، الإعدادات) ومكوّنات مشتركة.
 - `app/src/main/java/com/shadowsystem/workout/service/` — خدمات الحظر والتنبيهات والمنبه.
