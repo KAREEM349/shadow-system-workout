@@ -12,6 +12,10 @@ gradle assembleDebug
 
 أو من GitHub: كل push على `main` بيشغّل `.github/workflows/build-apk.yml`، وبيطلع APK في صفحة Releases بالـtag اللي هو نسخة التطبيق.
 
+## التوقيع
+
+الـbuild بيستخدم مفتاح debug ثابت موجود في `keystore/debug.keystore` (كلمة السر `android`، الاسم `androiddebugkey`)، عشان كل نسخة جديدة تتحمّل فوق اللي قبلها من غير ما تحتاج تحذف التطبيق. المفتاح ده للتجربة الشخصية بس — لو هتنشر على Google Play لازم مفتاح release منفصل.
+
 ## الصلاحيات المطلوبة على الجهاز
 
 - خدمة إمكانية الوصول (Accessibility) — لمراقبة فتح التطبيقات المحظورة.
