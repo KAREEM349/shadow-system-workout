@@ -34,7 +34,6 @@ fun NutritionScreen(
     val rewards = NutritionEngine.getAvailableRewards()
     var openedMeal by remember { mutableStateOf<NutritionQuest?>(null) }
 
-    // نافذة صغيرة (صفحة مصغرة) عند الضغط على أي وجبة لعرض الأكل الموفر والبدائل
     openedMeal?.let { meal ->
         MealAlternativesDialog(
             meal = meal,
@@ -60,7 +59,6 @@ fun NutritionScreen(
             )
         }
 
-        // Daily Macros Overview Card
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = ShadowSurfaceCard),
@@ -127,7 +125,6 @@ fun NutritionScreen(
             }
         }
 
-        // Food Rewards Section
         item {
             Spacer(modifier = Modifier.height(6.dp))
             Text("[ مكافآت الأكل والسكر - REWARDS ]", color = SystemAmber, fontWeight = FontWeight.Bold, fontSize = 16.sp)

@@ -19,7 +19,8 @@ data class SystemState(
     val completedNutritionIds: Set<String> = emptySet(),
     val claimedRewardIds: Set<String> = emptySet(),
     val penaltyEndTimestamp: Long = 0L,
-    val lastPenaltyReason: String = ""
+    val lastPenaltyReason: String = "",
+    val isStudyModeEnabled: Boolean = false
 ) {
     val level: Int get() = WorkoutProgressionEngine.calculateLevel(totalScore)
     val isPenaltyActive: Boolean get() = System.currentTimeMillis() < penaltyEndTimestamp
@@ -51,7 +52,8 @@ class SystemStorage(context: Context) {
             completedNutritionIds = readIdSet("completed_nutrition_csv"),
             claimedRewardIds = readIdSet("claimed_rewards_csv"),
             penaltyEndTimestamp = prefs.getLong("penalty_end_timestamp", 0L),
-            lastPenaltyReason = prefs.getString("last_penalty_reason", "") ?: ""
+            lastPenaltyReason = prefs.getString("last_penalty_reason", "") ?: "",
+            isStudyModeEnabled = prefs.getBoolean("study_mode_enabled", false)
         )
     }
 
@@ -66,6 +68,7 @@ class SystemStorage(context: Context) {
             .putString("current_date", state.currentDate)
             .putLong("penalty_end_timestamp", state.penaltyEndTimestamp)
             .putString("last_penalty_reason", state.lastPenaltyReason)
+            .putBoolean("study_mode_enabled", state.isStudyModeEnabled)
 
         writeIdSet(editor, "completed_quests_csv", state.completedQuestIds)
         writeIdSet(editor, "completed_nutrition_csv", state.completedNutritionIds)
@@ -83,7 +86,6 @@ class SystemStorage(context: Context) {
         val previousDate = runCatching { LocalDate.parse(state.currentDate) }.getOrDefault(LocalDate.now().minusDays(1))
         val previousQuests = WorkoutProgressionEngine.generateDailyQuests(previousDate, state.level)
 
-        // ملاحظة: مهام التغذية اختيارية (بونص فقط) ولا يتم خصم أي نقاط عليها أبداً!
         val missedQuests = previousQuests.filter { it.id !in state.completedQuestIds }
         val totalPenalty = missedQuests.sumOf { it.penaltyScore }
 
@@ -152,5 +154,11 @@ class SystemStorage(context: Context) {
         val newState = state.copy(claimedRewardIds = updated)
         saveState(newState)
         return newState
+    }
+
+    fun setStudyMode(enabled: Boolean): SystemState {
+        val state = loadState().copy(isStudyModeEnabled = enabled)
+        saveState(state)
+        return state
     }
 }

@@ -1,5 +1,8 @@
 package com.shadowsystem.workout.ui.screens
 
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -7,11 +10,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -23,17 +29,28 @@ import com.shadowsystem.workout.ui.components.SystemCheckBox
 import com.shadowsystem.workout.ui.theme.*
 import java.time.LocalDate
 
+fun isNotificationListenerEnabled(context: Context): Boolean {
+    val enabledListeners = Settings.Secure.getString(
+        context.contentResolver,
+        "enabled_notification_listeners"
+    ) ?: return false
+    return enabledListeners.contains(context.packageName)
+}
+
 @Composable
 fun StatusScreen(
     state: SystemState,
     quests: List<WorkoutQuest>,
     onToggleQuest: (WorkoutQuest) -> Unit,
-    onOpenQuestDetail: (WorkoutQuest) -> Unit
+    onOpenQuestDetail: (WorkoutQuest) -> Unit,
+    onToggleStudyMode: (Boolean) -> Unit
 ) {
+    val context = LocalContext.current
     val rank = WorkoutProgressionEngine.getRank(state.level)
     val expInLevel = WorkoutProgressionEngine.expInCurrentLevel(state.totalScore)
     val completedCount = quests.count { it.isCompleted }
     val dayTitle = WorkoutProgressionEngine.getArabicDayName(LocalDate.now().dayOfWeek)
+    val hasNotifAccess = isNotificationListenerEnabled(context)
 
     LazyColumn(
         modifier = Modifier
@@ -62,6 +79,72 @@ fun StatusScreen(
                         text = "التاريخ: ${state.currentDate} • التحديث التلقائي الساعة 12:00 منتصف الليل",
                         color = TextSecondary,
                         fontSize = 12.sp
+                    )
+                }
+            }
+        }
+
+        // زر وضع المذاكرة (كتم كل الإشعارات باستثناء واتساب)
+        item {
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = if (state.isStudyModeEnabled) Color(0xFF1A102E) else ShadowSurfaceCard
+                ),
+                border = BorderStroke(
+                    1.5.dp,
+                    if (state.isStudyModeEnabled) MonarchPurpleGlow else ShadowCardBorder
+                ),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.NotificationsOff,
+                            contentDescription = "وضع المذاكرة",
+                            tint = if (state.isStudyModeEnabled) MonarchPurpleGlow else TextSecondary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column {
+                            Text(
+                                text = if (state.isStudyModeEnabled) "وضع المذاكرة: مفعّل" else "وضع المذاكرة (التركيز)",
+                                color = if (state.isStudyModeEnabled) MonarchPurpleGlow else TextPrimary,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = if (!hasNotifAccess) {
+                                    "اضغط لتفعيل صلاحية كتم الإشعارات (ما عدا واتساب)"
+                                } else {
+                                    "يكتم كل الإشعارات تلقائياً باستثناء واتساب"
+                                },
+                                color = TextSecondary,
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
+                    Switch(
+                        checked = state.isStudyModeEnabled,
+                        onCheckedChange = { wantEnable ->
+                            if (wantEnable && !isNotificationListenerEnabled(context)) {
+                                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                            }
+                            onToggleStudyMode(wantEnable)
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = TextPrimary,
+                            checkedTrackColor = MonarchPurplePrimary
+                        )
                     )
                 }
             }

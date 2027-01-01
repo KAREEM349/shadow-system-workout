@@ -47,4 +47,8 @@ class SystemViewModel(application: Application) : AndroidViewModel(application) 
     fun onToggleClaimReward(rewardId: String) {
         _state.value = storage.toggleClaimReward(rewardId)
     }
+
+    fun onToggleStudyMode(enabled: Boolean) {
+        _state.value = storage.setStudyMode(enabled)
+    }
 }

@@ -9,6 +9,8 @@
 
     <application
         android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.ShadowSystem">
@@ -35,8 +37,22 @@
                 android:resource="@xml/accessibility_service_config" />
         </service>
 
+        <service
+            android:name=".service.StudyModeNotificationListener"
+            android:exported="true"
+            android:label="@string/study_mode_service_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".service.MidnightAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".service.WorkoutReminderReceiver"
             android:exported="false" />
 
         <receiver

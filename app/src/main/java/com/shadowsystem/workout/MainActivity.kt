@@ -1,8 +1,12 @@
 package com.shadowsystem.workout
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -15,16 +19,33 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.shadowsystem.workout.service.MidnightAlarmReceiver
+import com.shadowsystem.workout.service.WorkoutReminderReceiver
 import com.shadowsystem.workout.ui.screens.*
 import com.shadowsystem.workout.ui.theme.*
 import com.shadowsystem.workout.ui.viewmodel.SystemViewModel
 
 class MainActivity : ComponentActivity() {
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* handled */ }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+
         MidnightAlarmReceiver.scheduleNextMidnight(this)
+        WorkoutReminderReceiver.scheduleAllReminders(this)
 
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -100,7 +121,8 @@ fun ShadowSystemApp(viewModel: SystemViewModel = viewModel()) {
                         state = state,
                         quests = todayQuests,
                         onToggleQuest = { viewModel.onToggleQuest(it) },
-                        onOpenQuestDetail = { selectedQuestId = it.id }
+                        onOpenQuestDetail = { selectedQuestId = it.id },
+                        onToggleStudyMode = { viewModel.onToggleStudyMode(it) }
                     )
                     1 -> NutritionScreen(
                         state = state,
