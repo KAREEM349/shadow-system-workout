@@ -1,0 +1,120 @@
+package com.shadowsystem.workout.data.local
+
+import android.content.Context
+import com.shadowsystem.workout.domain.engine.StatType
+import com.shadowsystem.workout.domain.engine.WorkoutProgressionEngine
+import com.shadowsystem.workout.domain.engine.WorkoutQuest
+import java.time.LocalDate
+
+data class SystemState(
+    val totalScore: Int = 0,
+    val strScore: Int = 0,
+    val htScore: Int = 0,
+    val corScore: Int = 0,
+    val endScore: Int = 0,
+    val streakDays: Int = 0,
+    val currentDate: String = LocalDate.now().toString(),
+    val completedQuestIds: Set<String> = emptySet(),
+    val penaltyEndTimestamp: Long = 0L,
+    val lastPenaltyReason: String = ""
+) {
+    val level: Int get() = WorkoutProgressionEngine.calculateLevel(totalScore)
+    val isPenaltyActive: Boolean get() = System.currentTimeMillis() < penaltyEndTimestamp
+}
+
+class SystemStorage(context: Context) {
+    private val prefs = context.getSharedPreferences("shadow_system_prefs", Context.MODE_PRIVATE)
+
+    fun loadState(): SystemState {
+        return SystemState(
+            totalScore = prefs.getInt("total_score", 0),
+            strScore = prefs.getInt("str_score", 0),
+            htScore = prefs.getInt("ht_score", 0),
+            corScore = prefs.getInt("cor_score", 0),
+            endScore = prefs.getInt("end_score", 0),
+            streakDays = prefs.getInt("streak_days", 0),
+            currentDate = prefs.getString("current_date", LocalDate.now().toString()) ?: LocalDate.now().toString(),
+            completedQuestIds = prefs.getStringSet("completed_quests", emptySet())?.toSet() ?: emptySet(),
+            penaltyEndTimestamp = prefs.getLong("penalty_end_timestamp", 0L),
+            lastPenaltyReason = prefs.getString("last_penalty_reason", "") ?: ""
+        )
+    }
+
+    fun saveState(state: SystemState) {
+        prefs.edit()
+            .putInt("total_score", state.totalScore)
+            .putInt("str_score", state.strScore)
+            .putInt("ht_score", state.htScore)
+            .putInt("cor_score", state.corScore)
+            .putInt("end_score", state.endScore)
+            .putInt("streak_days", state.streakDays)
+            .putString("current_date", state.currentDate)
+            .putStringSet("completed_quests", state.completedQuestIds)
+            .putLong("penalty_end_timestamp", state.penaltyEndTimestamp)
+            .putString("last_penalty_reason", state.lastPenaltyReason)
+            .apply()
+    }
+
+    /**
+     * يُستدعى تلقائياً عند الساعة 12:00 منتصف الليل أو عند فتح التطبيق في تاريخ جديد.
+     */
+    fun checkAndProcessMidnightRollover(): SystemState {
+        var state = loadState()
+        val todayStr = LocalDate.now().toString()
+        if (state.currentDate == todayStr) {
+            return state
+        }
+
+        val previousDate = runCatching { LocalDate.parse(state.currentDate) }.getOrDefault(LocalDate.now().minusDays(1))
+        val previousQuests = WorkoutProgressionEngine.generateDailyQuests(previousDate, state.level)
+
+        val missedQuests = previousQuests.filter { it.id !in state.completedQuestIds }
+        val totalPenalty = missedQuests.sumOf { it.penaltyScore }
+
+        var newScore = (state.totalScore - totalPenalty).coerceAtLeast(0)
+        var newStreak = if (missedQuests.isEmpty()) state.streakDays + 1 else 0
+        var newPenaltyEnd = state.penaltyEndTimestamp
+        var penaltyReason = state.lastPenaltyReason
+
+        // إذا خسر المستخدم 50 نقطة أو أكثر في يوم واحد (أو لم ينجز أي تمرين) -> قفل التطبيقات لمدة ساعتين
+        if (totalPenalty >= 50 || (missedQuests.size == previousQuests.size && previousQuests.isNotEmpty())) {
+            newPenaltyEnd = System.currentTimeMillis() + (2 * 60 * 60 * 1000L) // ساعتان
+            penaltyReason = "تقصير في تدريبات يوم ${state.currentDate} (خصم -$totalPenalty نقطة)"
+        }
+
+        state = state.copy(
+            totalScore = newScore,
+            streakDays = newStreak,
+            currentDate = todayStr,
+            completedQuestIds = emptySet(),
+            penaltyEndTimestamp = newPenaltyEnd,
+            lastPenaltyReason = penaltyReason
+        )
+        saveState(state)
+        return state
+    }
+
+    fun toggleQuest(quest: WorkoutQuest): SystemState {
+        val state = checkAndProcessMidnightRollover()
+        val isNowCompleted = quest.id !in state.completedQuestIds
+        val updatedSet = if (isNowCompleted) {
+            state.completedQuestIds + quest.id
+        } else {
+            state.completedQuestIds - quest.id
+        }
+
+        val delta = if (isNowCompleted) quest.rewardScore else -quest.rewardScore
+        val newTotal = (state.totalScore + delta).coerceAtLeast(0)
+
+        val newState = state.copy(
+            totalScore = newTotal,
+            strScore = if (quest.statType == StatType.STR) (state.strScore + delta).coerceAtLeast(0) else state.strScore,
+            htScore = if (quest.statType == StatType.HT) (state.htScore + delta).coerceAtLeast(0) else state.htScore,
+            corScore = if (quest.statType == StatType.COR) (state.corScore + delta).coerceAtLeast(0) else state.corScore,
+            endScore = if (quest.statType == StatType.END) (state.endScore + delta).coerceAtLeast(0) else state.endScore,
+            completedQuestIds = updatedSet
+        )
+        saveState(newState)
+        return newState
+    }
+}
