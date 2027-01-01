@@ -24,7 +24,7 @@ class MidnightAlarmReceiver : BroadcastReceiver() {
             NotificationHelper.showSystemNotification(
                 context = context,
                 title = "[النظام]: يوم تدريبي جديد",
-                message = "تم تحديث مهام اليوم تلقائياً. استعد للتمرين!",
+                message = "تم تحديث مهام التمرين والتغذية لليوم الجديد تلقائياً.",
                 id = 201
             )
         }

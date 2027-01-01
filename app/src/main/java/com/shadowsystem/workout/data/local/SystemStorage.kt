@@ -1,6 +1,7 @@
 package com.shadowsystem.workout.data.local
 
 import android.content.Context
+import com.shadowsystem.workout.domain.engine.NutritionQuest
 import com.shadowsystem.workout.domain.engine.StatType
 import com.shadowsystem.workout.domain.engine.WorkoutProgressionEngine
 import com.shadowsystem.workout.domain.engine.WorkoutQuest
@@ -15,6 +16,8 @@ data class SystemState(
     val streakDays: Int = 0,
     val currentDate: String = LocalDate.now().toString(),
     val completedQuestIds: Set<String> = emptySet(),
+    val completedNutritionIds: Set<String> = emptySet(),
+    val claimedRewardIds: Set<String> = emptySet(),
     val penaltyEndTimestamp: Long = 0L,
     val lastPenaltyReason: String = ""
 ) {
@@ -35,6 +38,8 @@ class SystemStorage(context: Context) {
             streakDays = prefs.getInt("streak_days", 0),
             currentDate = prefs.getString("current_date", LocalDate.now().toString()) ?: LocalDate.now().toString(),
             completedQuestIds = prefs.getStringSet("completed_quests", emptySet())?.toSet() ?: emptySet(),
+            completedNutritionIds = prefs.getStringSet("completed_nutrition", emptySet())?.toSet() ?: emptySet(),
+            claimedRewardIds = prefs.getStringSet("claimed_rewards", emptySet())?.toSet() ?: emptySet(),
             penaltyEndTimestamp = prefs.getLong("penalty_end_timestamp", 0L),
             lastPenaltyReason = prefs.getString("last_penalty_reason", "") ?: ""
         )
@@ -50,14 +55,13 @@ class SystemStorage(context: Context) {
             .putInt("streak_days", state.streakDays)
             .putString("current_date", state.currentDate)
             .putStringSet("completed_quests", state.completedQuestIds)
+            .putStringSet("completed_nutrition", state.completedNutritionIds)
+            .putStringSet("claimed_rewards", state.claimedRewardIds)
             .putLong("penalty_end_timestamp", state.penaltyEndTimestamp)
             .putString("last_penalty_reason", state.lastPenaltyReason)
             .apply()
     }
 
-    /**
-     * يُستدعى تلقائياً عند الساعة 12:00 منتصف الليل أو عند فتح التطبيق في تاريخ جديد.
-     */
     fun checkAndProcessMidnightRollover(): SystemState {
         var state = loadState()
         val todayStr = LocalDate.now().toString()
@@ -71,14 +75,13 @@ class SystemStorage(context: Context) {
         val missedQuests = previousQuests.filter { it.id !in state.completedQuestIds }
         val totalPenalty = missedQuests.sumOf { it.penaltyScore }
 
-        var newScore = (state.totalScore - totalPenalty).coerceAtLeast(0)
-        var newStreak = if (missedQuests.isEmpty()) state.streakDays + 1 else 0
+        val newScore = (state.totalScore - totalPenalty).coerceAtLeast(0)
+        val newStreak = if (missedQuests.isEmpty()) state.streakDays + 1 else 0
         var newPenaltyEnd = state.penaltyEndTimestamp
         var penaltyReason = state.lastPenaltyReason
 
-        // إذا خسر المستخدم 50 نقطة أو أكثر في يوم واحد (أو لم ينجز أي تمرين) -> قفل التطبيقات لمدة ساعتين
         if (totalPenalty >= 50 || (missedQuests.size == previousQuests.size && previousQuests.isNotEmpty())) {
-            newPenaltyEnd = System.currentTimeMillis() + (2 * 60 * 60 * 1000L) // ساعتان
+            newPenaltyEnd = System.currentTimeMillis() + (2 * 60 * 60 * 1000L)
             penaltyReason = "تقصير في تدريبات يوم ${state.currentDate} (خصم -$totalPenalty نقطة)"
         }
 
@@ -87,6 +90,7 @@ class SystemStorage(context: Context) {
             streakDays = newStreak,
             currentDate = todayStr,
             completedQuestIds = emptySet(),
+            completedNutritionIds = emptySet(),
             penaltyEndTimestamp = newPenaltyEnd,
             lastPenaltyReason = penaltyReason
         )
@@ -97,23 +101,43 @@ class SystemStorage(context: Context) {
     fun toggleQuest(quest: WorkoutQuest): SystemState {
         val state = checkAndProcessMidnightRollover()
         val isNowCompleted = quest.id !in state.completedQuestIds
-        val updatedSet = if (isNowCompleted) {
-            state.completedQuestIds + quest.id
-        } else {
-            state.completedQuestIds - quest.id
-        }
-
+        val updatedSet = if (isNowCompleted) state.completedQuestIds + quest.id else state.completedQuestIds - quest.id
         val delta = if (isNowCompleted) quest.rewardScore else -quest.rewardScore
-        val newTotal = (state.totalScore + delta).coerceAtLeast(0)
 
         val newState = state.copy(
-            totalScore = newTotal,
+            totalScore = (state.totalScore + delta).coerceAtLeast(0),
             strScore = if (quest.statType == StatType.STR) (state.strScore + delta).coerceAtLeast(0) else state.strScore,
             htScore = if (quest.statType == StatType.HT) (state.htScore + delta).coerceAtLeast(0) else state.htScore,
             corScore = if (quest.statType == StatType.COR) (state.corScore + delta).coerceAtLeast(0) else state.corScore,
             endScore = if (quest.statType == StatType.END) (state.endScore + delta).coerceAtLeast(0) else state.endScore,
             completedQuestIds = updatedSet
         )
+        saveState(newState)
+        return newState
+    }
+
+    fun toggleNutritionQuest(quest: NutritionQuest): SystemState {
+        val state = checkAndProcessMidnightRollover()
+        val isNowCompleted = quest.id !in state.completedNutritionIds
+        val updatedSet = if (isNowCompleted) state.completedNutritionIds + quest.id else state.completedNutritionIds - quest.id
+        val delta = if (isNowCompleted) quest.rewardScore else -quest.rewardScore
+
+        val newState = state.copy(
+            totalScore = (state.totalScore + delta).coerceAtLeast(0),
+            completedNutritionIds = updatedSet
+        )
+        saveState(newState)
+        return newState
+    }
+
+    fun toggleClaimReward(rewardId: String): SystemState {
+        val state = loadState()
+        val updated = if (rewardId in state.claimedRewardIds) {
+            state.claimedRewardIds - rewardId
+        } else {
+            state.claimedRewardIds + rewardId
+        }
+        val newState = state.copy(claimedRewardIds = updated)
         saveState(newState)
         return newState
     }

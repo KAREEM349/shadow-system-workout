@@ -27,27 +27,34 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Read app version
+        id: ver
+        run: |
+          VN=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+          echo "version=$VN" >> "$GITHUB_OUTPUT"
+          echo "version is $VN"
+
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Prepare APK
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk out/ShadowSystem-v1.0.apk
+          cp app/build/outputs/apk/debug/app-debug.apk "out/ShadowSystem-v${{ steps.ver.outputs.version }}.apk"
           ls -l out
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ShadowSystem-Debug-APK
-          path: out/ShadowSystem-v1.0.apk
+          name: ShadowSystem-v${{ steps.ver.outputs.version }}-Debug-APK
+          path: out/ShadowSystem-v${{ steps.ver.outputs.version }}.apk
 
       - name: Publish release with APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0
-          name: Shadow System v1.0
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: Shadow System v${{ steps.ver.outputs.version }}
           body: "نسخة APK مبنية تلقائياً من الكود المصدري عبر GitHub Actions."
-          files: out/ShadowSystem-v1.0.apk
+          files: out/ShadowSystem-v${{ steps.ver.outputs.version }}.apk
           draft: false
           prerelease: false

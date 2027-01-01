@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.shadowsystem.workout.data.local.SystemState
 import com.shadowsystem.workout.data.local.SystemStorage
+import com.shadowsystem.workout.domain.engine.NutritionEngine
+import com.shadowsystem.workout.domain.engine.NutritionQuest
 import com.shadowsystem.workout.domain.engine.WorkoutProgressionEngine
 import com.shadowsystem.workout.domain.engine.WorkoutQuest
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +31,22 @@ class SystemViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun getNutritionQuests(): List<NutritionQuest> {
+        val currentState = _state.value
+        return NutritionEngine.getDailyNutritionQuests().map { q ->
+            q.copy(isCompleted = q.id in currentState.completedNutritionIds)
+        }
+    }
+
     fun onToggleQuest(quest: WorkoutQuest) {
         _state.value = storage.toggleQuest(quest)
+    }
+
+    fun onToggleNutrition(quest: NutritionQuest) {
+        _state.value = storage.toggleNutritionQuest(quest)
+    }
+
+    fun onToggleClaimReward(rewardId: String) {
+        _state.value = storage.toggleClaimReward(rewardId)
     }
 }

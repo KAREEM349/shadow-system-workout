@@ -14,10 +14,10 @@ import android.widget.TextView
 class AppBlockerService : AccessibilityService() {
 
     private val blockedPackages = setOf(
-        "com.zhiliaoapp.musically",   // TikTok (Global)
-        "com.ss.android.ugc.trill",   // TikTok (MENA / Egypt)
-        "com.google.android.youtube", // YouTube
-        "com.facebook.katana"         // Facebook
+        "com.zhiliaoapp.musically",
+        "com.ss.android.ugc.trill",
+        "com.google.android.youtube",
+        "com.facebook.katana"
     )
 
     private var windowManager: WindowManager? = null

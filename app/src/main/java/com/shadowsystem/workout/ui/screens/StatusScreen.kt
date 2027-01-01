@@ -26,7 +26,8 @@ import java.time.LocalDate
 fun StatusScreen(
     state: SystemState,
     quests: List<WorkoutQuest>,
-    onToggleQuest: (WorkoutQuest) -> Unit
+    onToggleQuest: (WorkoutQuest) -> Unit,
+    onOpenQuestDetail: (WorkoutQuest) -> Unit
 ) {
     val rank = WorkoutProgressionEngine.getRank(state.level)
     val expInLevel = WorkoutProgressionEngine.expInCurrentLevel(state.totalScore)
@@ -41,7 +42,6 @@ fun StatusScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)
     ) {
-        // System Header Banner
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = ShadowSurfaceCard),
@@ -66,7 +66,6 @@ fun StatusScreen(
             }
         }
 
-        // Hunter Profile Card
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = ShadowSurfaceCard),
@@ -109,11 +108,10 @@ fun StatusScreen(
             }
         }
 
-        // 4 Stats Grid
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatCard("STR", "القوة العضلية", state.strScore, PenaltyCrimson, Modifier.weight(1f))
-                StatCard("HT", "الطول والإطالة", state.htScore, SystemGreen, Modifier.weight(1f))
+                StatCard("HT", "الطول والقامة", state.htScore, SystemGreen, Modifier.weight(1f))
             }
             Spacer(modifier = Modifier.height(10.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -122,7 +120,6 @@ fun StatusScreen(
             }
         }
 
-        // Warning Banner
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = PenaltyDarkBg),
@@ -131,7 +128,7 @@ fun StatusScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "تحذير: تفويت تمارين اليوم سيخصم السكور تلقائياً عند الساعة 12:00 ليلاً ويفعّل حظر تيك توك ويوتيوب وفيسبوك لمدة ساعتين.",
+                    text = "اضغط على أي مهمة لفتح الشرح المفصل ورابط صورة التمرين. تفويت التمارين يفعّل حظر تيك توك ويوتيوب وفيسبوك ساعتين.",
                     color = PenaltyCrimson,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(12.dp)
@@ -139,7 +136,6 @@ fun StatusScreen(
             }
         }
 
-        // Quests Header
         item {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
@@ -151,9 +147,12 @@ fun StatusScreen(
             }
         }
 
-        // Quests List
         items(quests, key = { it.id }) { quest ->
-            QuestCard(quest = quest, onClick = { onToggleQuest(quest) })
+            QuestCard(
+                quest = quest,
+                onToggle = { onToggleQuest(quest) },
+                onOpenDetail = { onOpenQuestDetail(quest) }
+            )
         }
     }
 }
@@ -185,7 +184,11 @@ private fun StatCard(code: String, label: String, score: Int, accent: Color, mod
 }
 
 @Composable
-private fun QuestCard(quest: WorkoutQuest, onClick: () -> Unit) {
+private fun QuestCard(
+    quest: WorkoutQuest,
+    onToggle: () -> Unit,
+    onOpenDetail: () -> Unit
+) {
     val accent = when (quest.statType) {
         StatType.STR -> PenaltyCrimson
         StatType.HT -> SystemGreen
@@ -200,7 +203,7 @@ private fun QuestCard(quest: WorkoutQuest, onClick: () -> Unit) {
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() }
+            .clickable { onOpenDetail() }
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
@@ -208,7 +211,7 @@ private fun QuestCard(quest: WorkoutQuest, onClick: () -> Unit) {
         ) {
             Checkbox(
                 checked = quest.isCompleted,
-                onCheckedChange = { onClick() },
+                onCheckedChange = { onToggle() },
                 colors = CheckboxDefaults.colors(checkedColor = SystemGreen, uncheckedColor = accent)
             )
             Spacer(modifier = Modifier.width(8.dp))
@@ -223,6 +226,8 @@ private fun QuestCard(quest: WorkoutQuest, onClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(quest.title, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Text(quest.description, color = TextSecondary, fontSize = 12.sp)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text("اضغط لعرض الشرح وصورة التمرين ◀", color = SystemCyan, fontSize = 11.sp)
             }
         }
     }
