@@ -24,7 +24,9 @@ data class ExerciseStep(
     val setsAndReps: String,
     val targetMuscle: String,
     val howToDo: String,
-    val imageGuideUrl: String
+    val imageGuideUrl: String,
+    val durationSeconds: Int? = null,
+    val totalSets: Int = 3
 )
 
 data class WorkoutQuest(
@@ -270,14 +272,18 @@ object WorkoutProgressionEngine {
                             setsAndReps = "3 مجموعات × ${30 + holdBonusSec} ثانية",
                             targetMuscle = "البطن وحرق الدهون واللياقة",
                             howToDo = "خذ وضعية الضغط وابدأ بسحب ركبتك اليمنى ثم اليسرى بسرعة نحو صدرك بالتبادل كأنك تجري في وضع أفقي.",
-                            imageGuideUrl = "https://www.google.com/search?tbm=isch&q=male+fitness+illustration+mountain+climbers+exercise"
+                            imageGuideUrl = "https://www.google.com/search?tbm=isch&q=male+fitness+illustration+mountain+climbers+exercise",
+                            durationSeconds = 30 + holdBonusSec,
+                            totalSets = 3
                         ),
                         ExerciseStep(
                             name = "نط مع فتح الرجلين (Jumping Jacks)",
                             setsAndReps = "3 مجموعات × ${45 + holdBonusSec} ثانية",
                             targetMuscle = "القلب واللياقة العامة",
                             howToDo = "اقفز مع فتح قدميك للجانبين ورفع ذراعيك فوق رأسك، ثم اقفز مرة أخرى لضم قدميك وخفض ذراعيك بإيقاع سريع.",
-                            imageGuideUrl = "https://www.google.com/search?tbm=isch&q=male+fitness+illustration+jumping+jacks"
+                            imageGuideUrl = "https://www.google.com/search?tbm=isch&q=male+fitness+illustration+jumping+jacks",
+                            durationSeconds = 45 + holdBonusSec,
+                            totalSets = 3
                         )
                     )
                 ),
@@ -294,7 +300,9 @@ object WorkoutProgressionEngine {
                             setsAndReps = "3 مجموعات × ${45 + holdBonusSec} ثانية",
                             targetMuscle = "عضلات الجذع والبطن بالكامل",
                             howToDo = "ارتكز على ساعديك وأطراف أصابع قدميك. اجعل ظهرك ووسطك في خط مستقيم تماماً دون هبوط الحوض لأسفل، وشد بطنك بقوة.",
-                            imageGuideUrl = "https://www.google.com/search?tbm=isch&q=male+fitness+illustration+plank+exercise"
+                            imageGuideUrl = "https://www.google.com/search?tbm=isch&q=male+fitness+illustration+plank+exercise",
+                            durationSeconds = 45 + holdBonusSec,
+                            totalSets = 3
                         )
                     )
                 )
@@ -338,7 +346,9 @@ object WorkoutProgressionEngine {
                             setsAndReps = "3 مجموعات × ${30 + holdBonusSec} ثانية لكل جانب",
                             targetMuscle = "عضلات البطن الجانبية (Obliques)",
                             howToDo = "ارتكز على ساعد واحد وجانب قدمك، ارفع وسطك عن الأرض ليكون جسمك خطاً مستقيماً مائلاً واثبت.",
-                            imageGuideUrl = "https://www.google.com/search?tbm=isch&q=male+fitness+illustration+side+plank"
+                            imageGuideUrl = "https://www.google.com/search?tbm=isch&q=male+fitness+illustration+side+plank",
+                            durationSeconds = 30 + holdBonusSec,
+                            totalSets = 6
                         )
                     )
                 )
@@ -426,7 +436,9 @@ object WorkoutProgressionEngine {
                             setsAndReps = "3 جولات × 60 ثانية (راحة 30ث)",
                             targetMuscle = "تنشيط الدورة الدموية والاستشفاء",
                             howToDo = "اجرِ في مكانك بسرعة متوسطة مع رفع ركبتيك لمستوى الوسط وتحريك ذراعيك بقوة.",
-                            imageGuideUrl = "https://www.google.com/search?tbm=isch&q=male+fitness+illustration+high+knees+exercise"
+                            imageGuideUrl = "https://www.google.com/search?tbm=isch&q=male+fitness+illustration+high+knees+exercise",
+                            durationSeconds = 60,
+                            totalSets = 3
                         ),
                         ExerciseStep(
                             name = "تمرين سوبرمان (Superman)",
@@ -453,7 +465,9 @@ object WorkoutProgressionEngine {
                     setsAndReps = "3 مجموعات × ${40 + holdBonusSec} ثانية (راحة دقيقة)",
                     targetMuscle = "فك ضغط فقرات العمود الفقري + قوة القبضة والساعد",
                     howToDo = "أمسك العقلة بذراعين مفرودتين تماماً واترك جسمك معلقاً ومرتخياً في الهواء لتسمح للجاذبية بفك ضغط العمود الفقري وتمديده.",
-                    imageGuideUrl = "https://www.google.com/search?tbm=isch&q=male+calisthenics+illustration+dead+hang+pull+up+bar"
+                    imageGuideUrl = "https://www.google.com/search?tbm=isch&q=male+calisthenics+illustration+dead+hang+pull+up+bar",
+                    durationSeconds = 40 + holdBonusSec,
+                    totalSets = 3
                 ),
                 ExerciseStep(
                     name = "سحب لوح الكتف (Scapular Pull-ups)",

@@ -141,7 +141,7 @@ fun SettingsScreen() {
                     fontWeight = FontWeight.ExtraBold
                 )
                 Text(
-                    text = "Shadow System • الإصدار 4.0",
+                    text = "Shadow System • الإصدار 5.0",
                     color = TextSecondary,
                     fontSize = 12.sp
                 )
